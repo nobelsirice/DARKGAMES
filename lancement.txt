@@ -1,0 +1,4 @@
+Démarrer XAMPP (MySQL)
+Ouvrir un terminal :  cd darkgames
+npm start
+dans le Navigateur :  http://localhost:3000
