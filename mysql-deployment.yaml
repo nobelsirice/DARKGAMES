@@ -21,18 +21,18 @@ spec:
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: mysql-secret
+                  name: mysql-secret # recupere les valeurs des variable dans le fichier Yamel mysql-secret.yaml
                   key: MYSQL_ROOT_PASSWORD
 
             - name: MYSQL_PASSWORD
               valueFrom:
-                secretKeyRef:
+                secretKeyRef:  
                   name: mysql-secret
                   key: MYSQL_PASSWORD
 
             - name: MYSQL_USER
               valueFrom:
-                configMapKeyRef:
+                configMapKeyRef:  # pareil mais pour les donnees non délicates se trouvant dans le fichier mysql-configmap.yaml
                   name: mysql-configmap
                   key: MYSQL_USER
 
@@ -44,7 +44,7 @@ spec:
 
           volumeMounts:
             - name: mysql-storage
-              mountPath: /var/lib/mysql
+              mountPath: /var/lib/mysql  # c'est là que mysql stocke ses données 
 
       volumes:
         - name: mysql-storage

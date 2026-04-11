@@ -1,0 +1,11 @@
+apiVersion: v1  # la version de l'api kubernetis 
+kind: Service   # on le defini comme un service interne , non exposé à l'exterieur 
+metadata:
+  name: mysql-service # son om 
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql #pointe vers le pod mysql 
+  ports:
+    - port: 3306  #port accessible dans le cluster 
+      targetPort: 3306 # port du conteneur MySQL
