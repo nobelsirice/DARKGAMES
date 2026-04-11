@@ -2,24 +2,27 @@
 
 ## Structure du projet
 
-```
 darkgames/
+│
+├── Dockerfile
 ├── package.json
-├── .env.example          ← Renommer en .env
+├── package-lock.json
+├── node_modules/
 ├── server/
-│   ├── index.js          ← Point d'entrée Node.js
-│   ├── db.js             ← Connexion MySQL
+│   ├── index.js
+│   ├── db.js
 │   ├── middleware/
-│   │   └── auth.js       ← Vérification JWT
 │   └── routes/
-│       ├── auth.js       ← POST /api/auth/login|register
-│       ├── games.js      ← GET/POST /api/games/...
-│       └── exchange.js   ← GET/POST /api/exchange/...
-└── public/
-    └── index.html        ← Frontend complet (SPA)
-```
+├── public/
+│   └── index.html
+├── mysql-configmap.yaml
+├── mysql-deployment.yaml
+├── mysql-pvc.yaml
+├── mysql-secret.yaml
+├── mysql-service.yaml
+├── .env
+└── README.md
 
----
 
 ## 🚀 INSTALLATION PAS À PAS
 
