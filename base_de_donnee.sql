@@ -6,9 +6,9 @@
 -- ============================================================
 -- ÉTAPE 1 : CREER ET SÉLECTIONNER LA BASE DE DONNÉES
 -- ============================================================
-	CREATE DATABASE pendule;
+	/*CREATE DATABASE pendule;
 	USE pendule;
-
+*/
 -- ============================================================
 -- ÉTAPE 2 : MODIFIER LA TABLE EXISTANTE "words"
 -- Ajouter les colonnes manquantes (categorie, emoji, hint)
@@ -46,7 +46,7 @@ INSERT INTO words (word, categorie, emoji, hint) VALUES
 ('FANTOME','horreur','👻','Esprit sans corps visible'),
 ('CERCUEIL','horreur','⚰️','Dernière demeure du défunt'),
 ('SQUELETTE','horreur','💀','Reste osseux du corps humain'),
-('MOMIE','horreur','🏺','Corps embaumé de l\'Egypte antique'),
+('MOMIE','horreur','🏺','Corps embaumé de l Egypte antique'),
 ('DEMON','horreur','👿','Créature des enfers maudite'),
 ('LOUPGAROU','horreur','🐺','Homme transformé par la pleine lune'),
 ('SORCIER','horreur','🔮','Maître de la magie noire'),

@@ -2,3 +2,16 @@ Démarrer XAMPP (MySQL)
 Ouvrir un terminal :  cd darkgames
 npm start
 dans le Navigateur :  http://localhost:3000
+
+
+- lancer minikube :  minikube start
+- lancer un tunnel :  minikube tunnel
+- Run dans docker l'image pendule ;
+
+acces à la base de données 
+
+* kubectl get pods   (pour voir comment est nommé le pod MySQL)
+* kubectl exec -it mysql-deployment-6d4889f859-zh86v -- bash 
+* mysql -u root -p0000 (root le user et 0000 le password )
+* USE pendule; pour inndiquer que l'on utilise la base pendule
+* SELECT * FROM users; (mysql> la requete)

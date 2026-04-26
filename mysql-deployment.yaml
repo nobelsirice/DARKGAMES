@@ -1,52 +1,52 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mysql-deployment
+  name: mysql-deployment # Nom du déploiement MySQL dans le cluster
 spec:
-  replicas: 1
+  replicas: 1 # Une seule instance de MySQL
   selector:
     matchLabels:
-      app: mysql
+      app: mysql # Le déploiement cible les pods portant ce label
   template:
     metadata:
       labels:
-        app: mysql
+        app: mysql # Le pod créé héritera de ce label, indispensable pour que le Deployment le gère
     spec:
       containers:
-        - name: mysql
-          image: mysql:8.0
+        - name: mysql # Nom du conteneur MySQL
+          image: mysql:8.0 # Image officielle MySQL version 8.0
           ports:
-            - containerPort: 3306
+            - containerPort: 3306 
           env:
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: mysql-secret # recupere les valeurs des variable dans le fichier Yamel mysql-secret.yaml
-                  key: MYSQL_ROOT_PASSWORD
+                  name: mysql-secret # On récupère la valeur depuis le Secret Kubernetes
+                  key: MYSQL_ROOT_PASSWORD # Clé correspondant au mot de passe root
 
             - name: MYSQL_PASSWORD
               valueFrom:
-                secretKeyRef:  
-                  name: mysql-secret
+                secretKeyRef:
+                  name: mysql-secret 
                   key: MYSQL_PASSWORD
 
             - name: MYSQL_USER
               valueFrom:
-                configMapKeyRef:  # pareil mais pour les donnees non délicates se trouvant dans le fichier mysql-configmap.yaml
-                  name: mysql-configmap
+                secretKeyRef:
+                  name: mysql-secret # Utilisateur MySQL défini dans le Secret
                   key: MYSQL_USER
 
             - name: MYSQL_DATABASE
               valueFrom:
-                configMapKeyRef:
-                  name: mysql-configmap
+                secretKeyRef:
+                  name: mysql-secret # Nom de la base créée automatiquement au démarrage
                   key: MYSQL_DATABASE
 
           volumeMounts:
             - name: mysql-storage
-              mountPath: /var/lib/mysql  # c'est là que mysql stocke ses données 
+              mountPath: /var/lib/mysql # le répertoire interne où MySQL stocke physiquement ses données
 
       volumes:
         - name: mysql-storage
           persistentVolumeClaim:
-            claimName: mysql-pvc
+            claimName: mysql-pvc # Le PVC assure la persistance des données même si le pod est recréé
