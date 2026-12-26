@@ -1,164 +1,79 @@
-# 🩸 DARK GAMES — Guide d'installation Node.js + MySQL
+# Dark Games — L’Arène des Maudits
 
-## Structure du projet
+Dark Games est une application web qui réunit trois jeux dans un univers d’horreur : le pendu, le sudoku et les mots croisés. Avec un compte, on peut retrouver ses anciennes parties, suivre son score et voir sa place dans le classement.
 
-darkgames/
-│
-├── Dockerfile
-├── package.json
-├── package-lock.json
-├── node_modules/
-├── server/
-│   ├── index.js
-│   ├── db.js
-│   ├── middleware/
-│   └── routes/
-├── public/
-│   └── index.html
-├── mysql-configmap.yaml
-├── mysql-deployment.yaml
-├── mysql-pvc.yaml
-├── mysql-secret.yaml
-├── mysql-service.yaml
-├── .env
-└── README.md
+J’ai utilisé Node.js et Express pour servir l’interface et gérer l’API. Les mots du pendu, les grilles, les comptes et les résultats des parties sont stockés dans MySQL.
 
+## Lancer le projet en local
 
-## 🚀 INSTALLATION PAS À PAS
+Il faut Node.js 18 ou une version plus récente, ainsi qu’un serveur MySQL. J’ai utilisé XAMPP pour lancer MySQL pendant le développement.
 
-### 1. Prérequis
-
-- Node.js v18+ installé → https://nodejs.org
-- XAMPP lancé (Apache + MySQL)
-- Base de données `pendule` créée et tables initialisées (voir database_pendule.sql)
-
----
-
-### 2. Cloner / copier le projet
-
-Placez le dossier `darkgames/` où vous voulez, par exemple :
-```
-C:\Users\VotreNom\darkgames\
-```
-
----
-
-### 3. Installer les dépendances Node.js
+### 1. Récupérer le projet
 
 ```bash
+git clone https://github.com/nobelsirice/darkgames.git
 cd darkgames
 npm install
 ```
 
-Cela installe : express, mysql2, bcryptjs, jsonwebtoken, cors, dotenv, express-rate-limit
+### 2. Préparer la base de données
 
----
+Démarrez MySQL, puis créez une base vide nommée `pendule`. Dans phpMyAdmin, sélectionnez cette base, ouvrez l’onglet **Importer** et choisissez le fichier [`base_de_donnee.sql`](./base_de_donnee.sql). Il contient les tables et les premières données de jeu.
 
-### 4. Configurer l'environnement
+### 3. Configurer la connexion
 
-```bash
-# Copier le fichier exemple
-copy .env.example .env        # Windows
-cp .env.example .env          # Mac/Linux
+À la racine du projet, adaptez le fichier `.env` à votre installation. Renseignez vos identifiants MySQL et remplacez la valeur de `JWT_SECRET` par une clé aléatoire propre à votre installation.
 
-# Ouvrir .env et remplir :
+```dotenv
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=           # Vide si XAMPP par défaut
+DB_USER=votre_utilisateur_mysql
+DB_PASSWORD=votre_mot_de_passe_mysql
 DB_NAME=pendule
-JWT_SECRET=votre_secret_ultra_fort_ici
+JWT_SECRET=remplacez_par_une_cle_aleatoire
 PORT=3000
 ```
 
----
-
-### 5. Lancer le serveur
+### 4. Démarrer le jeu
 
 ```bash
-# Mode normal
 npm start
-
-# Mode développement (redémarrage auto)
-npm run dev
 ```
 
-Vous devriez voir :
-```
-  🩸 ================================= 🩸
-     DARK GAMES — Serveur démarré
-  🩸 ================================= 🩸
+Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur. Pour travailler sur le serveur avec un redémarrage automatique après chaque modification, utilisez `npm run dev`.
 
-  🌐 URL :    http://localhost:3000
-  📡 API :    http://localhost:3000/api
-  💚 Santé :  http://localhost:3000/api/health
-  ✅ MySQL connecté à la base "pendule"
-```
+## Se repérer dans le dépôt
 
----
+| Emplacement | Contenu |
+| --- | --- |
+| `public/` | Interface des jeux |
+| `server/index.js` | Démarrage du serveur Express |
+| `server/db.js` | Connexion à MySQL |
+| `server/routes/` | Routes des comptes, des jeux et des échanges |
+| `base_de_donnee.sql` | Tables et données de départ |
+| `Dockerfile` | Construction de l’image de l’application |
+| `mysql-*.yaml` et `nodejs-*.yaml` | Configuration Kubernetes de MySQL et de l’application |
 
-### 6. Ouvrir l'application
+## Routes de l’API
 
-Ouvrez votre navigateur sur :
-```
-http://localhost:3000
-```
+| Méthode | Route | Fonction | Connexion requise |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Créer un compte | Non |
+| POST | `/api/auth/login` | Se connecter | Non |
+| GET | `/api/auth/me` | Consulter son profil | Oui |
+| GET | `/api/games/words?categorie=horreur` | Charger les mots du pendu pour une catégorie | Non |
+| GET | `/api/games/sudoku?difficulty=medium` | Charger une grille de sudoku de difficulté moyenne | Non |
+| GET | `/api/games/crossword` | Charger une grille de mots croisés | Non |
+| POST | `/api/games/score` | Enregistrer le résultat d’une partie | Oui |
+| GET | `/api/games/leaderboard` | Consulter le top 10 | Non |
+| GET | `/api/games/history` | Retrouver ses parties | Oui |
+| GET | `/api/exchange/tiers` | Voir les paliers d’échange et sa progression | Oui |
+| POST | `/api/exchange/request` | Demander un échange | Oui |
+| GET | `/api/exchange/history` | Retrouver ses demandes d’échange | Oui |
 
----
+Pour tester une route protégée, connectez-vous via `/api/auth/login`, puis envoyez le jeton reçu dans l’en-tête `Authorization` au format `Bearer <token>`.
 
-## 📡 ENDPOINTS API
+## En cas de problème au démarrage
 
-### Authentification
-| Méthode | Route | Description |
-|---------|-------|-------------|
-| POST | /api/auth/register | Créer un compte |
-| POST | /api/auth/login | Se connecter |
-| GET  | /api/auth/me | Profil utilisateur (JWT requis) |
-
-### Jeux
-| Méthode | Route | Description |
-|---------|-------|-------------|
-| GET | /api/games/words?categorie=horreur | Mots du pendu |
-| GET | /api/games/sudoku?difficulty=medium | Grille Sudoku |
-| GET | /api/games/crossword | Puzzle mots croisés |
-| POST | /api/games/score | Enregistrer un résultat (JWT) |
-| GET | /api/games/leaderboard | Classement top 10 |
-| GET | /api/games/history | Historique du joueur (JWT) |
-
-### Échanges
-| Méthode | Route | Description |
-|---------|-------|-------------|
-| GET | /api/exchange/tiers | Paliers avec progression |
-| POST | /api/exchange/request | Demander un échange (JWT) |
-| GET | /api/exchange/history | Historique échanges (JWT) |
-
----
-
-## 🔐 Authentification JWT
-
-Le frontend stocke le token dans `localStorage` sous la clé `dg_token`.
-
-Chaque requête protégée envoie :
-```
-Authorization: Bearer <token>
-```
-
----
-
-## 🛠️ Dépannage
-
-**❌ Erreur connexion MySQL**
-- Vérifiez que XAMPP MySQL est démarré
-- Vérifiez DB_USER, DB_PASSWORD dans .env
-- Vérifiez que la base `pendule` existe
-
-**❌ Port déjà utilisé**
-- Changez PORT=3001 dans .env
-
-**❌ Token invalide**
-- Videz le localStorage du navigateur
-- Reconnectez-vous
-
-**❌ CORS Error**
-- Normal en développement local
-- Le serveur accepte toutes les origines par défaut
+- **La page s’ouvre, mais les jeux ne chargent pas.** Vérifiez dans le terminal que le serveur a bien établi la connexion à MySQL. Vérifiez aussi que le fichier SQL a été importé dans la base `pendule`.
+- **Le port 3000 est déjà utilisé.** Modifiez `PORT` dans `.env`, redémarrez le serveur et ouvrez l’adresse correspondant au nouveau port.
